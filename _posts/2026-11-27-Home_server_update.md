@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Home server update"
-date: 2026-11-TBC
+date: 2026-11-27
 ---
 
 ### Nearly a year later
