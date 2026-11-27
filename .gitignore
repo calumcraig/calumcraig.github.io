@@ -4,3 +4,8 @@ _site/
 .jekyll-metadata
 bundle/
 vendor/
+
+# Playwright test artefacts
+Test_screenshots/
+test-results/
+playwright-report/
