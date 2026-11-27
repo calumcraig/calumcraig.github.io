@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Home server update | Calum Craig’s blog</title>
+<meta name="generator" content="Jekyll v4.3.4" />
+<meta property="og:title" content="Home server update" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="Nearly a year later" />
+<meta property="og:description" content="Nearly a year later" />
+<link rel="canonical" href="https://calumcraig.github.io//2026/11/27/Home_server_update.html" />
+<meta property="og:url" content="https://calumcraig.github.io//2026/11/27/Home_server_update.html" />
+<meta property="og:site_name" content="Calum Craig’s blog" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-11-27T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Home server update" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-11-27T00:00:00+00:00","datePublished":"2026-11-27T00:00:00+00:00","description":"Nearly a year later","headline":"Home server update","mainEntityOfPage":{"@type":"WebPage","@id":"https://calumcraig.github.io//2026/11/27/Home_server_update.html"},"url":"https://calumcraig.github.io//2026/11/27/Home_server_update.html"}</script>
+<!-- End Jekyll SEO tag -->
+<link rel="stylesheet" href="/assets/main.css"><link type="application/atom+xml" rel="alternate" href="https://calumcraig.github.io//feed.xml" title="Calum Craig&apos;s blog" /></head>
+<body><header class="site-header" role="banner">
+
+  <div class="wrapper"><a class="site-title" rel="author" href="/">Calum Craig&#39;s blog</a><nav class="site-nav">
+        <input type="checkbox" id="nav-trigger" class="nav-trigger" />
+        <label for="nav-trigger">
+          <span class="menu-icon">
+            <svg viewBox="0 0 18 15" width="18px" height="15px">
+              <path d="M18,1.484c0,0.82-0.665,1.484-1.484,1.484H1.484C0.665,2.969,0,2.304,0,1.484l0,0C0,0.665,0.665,0,1.484,0 h15.032C17.335,0,18,0.665,18,1.484L18,1.484z M18,7.516C18,8.335,17.335,9,16.516,9H1.484C0.665,9,0,8.335,0,7.516l0,0 c0-0.82,0.665-1.484,1.484-1.484h15.032C17.335,6.031,18,6.696,18,7.516L18,7.516z M18,13.516C18,14.335,17.335,15,16.516,15H1.484 C0.665,15,0,14.335,0,13.516l0,0c0-0.82,0.665-1.483,1.484-1.483h15.032C17.335,12.031,18,12.695,18,13.516L18,13.516z"/>
+            </svg>
+          </span>
+        </label>
+
+        <div class="trigger"><a class="page-link" href="/about/">About</a></div>
+      </nav></div>
+</header>
+<main class="page-content" aria-label="Content">
+      <div class="wrapper">
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+
+  <header class="post-header">
+    <h1 class="post-title p-name" itemprop="name headline">Home server update</h1>
+    <p class="post-meta">
+      <time class="dt-published" datetime="2026-11-27T00:00:00+00:00" itemprop="datePublished">Nov 27, 2026
+      </time></p>
+  </header>
+
+  <div class="post-content e-content" itemprop="articleBody">
+    <h3 id="nearly-a-year-later">Nearly a year later</h3>
+
+<p>As the title says, that’s almost a year since my original post about my server project which means it has been a year I’ve been running it.</p>
+
+<p>Quite a lot has changed since the original Pi based set up - most notably the transition to a new server machine. The 4GB Pi worked fine for a modest range of container but one I really wanted to run was Immich which was somewhat more demanding.</p>
+
+<p>I picked up a Dell Optiplex Mini PC second hand from CEX for just over £100. It has a i5-8500T CPU and 16GB DDR4 RAM. It came with a 256GB NVMe SSD which I installed the OS onto - again headless Ubuntu Server. I then added an external SATA drive docking station and a 4TB 3.5” HDD. The second bay is ready for another similar drive whenever I need it.</p>
+
+<p>So, a big upgrade on the Raspberry Pi!</p>
+
+<p>I used the same simple architecture I had previously employed - Docker running on the base OS and all the services running as Docker containers.</p>
+
+<p>One significant change was though to move from a single <code class="language-plaintext highlighter-rouge">docker-compose.yml</code> for all services to a file *per service. Eg:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>calum@optiplex:/srv/docker/bentopdf$ cat docker-compose.yml 
+services:
+  bentopdf:
+    image: ghcr.io/alam00000/bentopdf-simple:latest
+    container_name: bentopdf
+    restart: unless-stopped
+
+    ports:
+      - "3001:8080"
+
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8080"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+</code></pre></div></div>
+
+<p>In addition to Immich, I took advantage of the extra hardware capacity to add a number of useful services. You can see above BentoPDF is one example. (How many people happily upload PDFs to some random website to sign / edit them? Not exactly a secure practice - self hosting such a service fits in nicely with my goal of taking greater control over my data privacy.)</p>
+
+<p>Although I had retired it from its duty as the actual server, I had plans for the Pi! I repurposed it as a dedicated backup node to the new main server. I have detailed this process in this <a href="https://github.com/calumcraig/pi-node-backup">repo</a>. I installed a spare 500GB SSD in the Pi which is more than sufficient - I only backup data from the server. *not media. So, Nextcloud filers, Immich images, Gitea data etc. I am developing a visual novel which I host on the Gitea instance so that may rise to a few GBs of data and my Immich library will no doubt grow over time but for the foreseeable that 500GB will be plenty space.</p>
+
+<p>In addition to the Glances dashboard I had on the previous Pi iteration of the server I added some more monitoring. I have an Uptime Kuma instance running which is set up to send alert emails to me about any failed containers. I even added a small script which monitoris default Docker events and alerts me via a Telegram bot:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>calum@optiplex:/srv/docker/docker-events$ cat watcher.sh 
+#!/bin/sh
+
+docker events \
+  --filter event=die \
+  --filter event=kill \
+  --filter event=oom \
+  --format '' |
+while read -r line; do
+
+  name=$(echo "$line" | jq -r '.Actor.Attributes.name')
+  project=$(echo "$line" | jq -r '.Actor.Attributes["com.docker.compose.project"]')
+  action=$(echo "$line" | jq -r '.Action')
+
+  text="Docker event: ${project} / ${name} / ${action}"
+
+  curl -fsS \
+    -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+    --data-urlencode "chat_id=${CHAT_ID}" \
+    --data-urlencode "text=${text}" \
+    &gt;/dev/null
+
+done
+</code></pre></div></div>
+
+<p>Probably the other noticeably improvement is the addition of a landing page for the server. The server itself resolves at <code class="language-plaintext highlighter-rouge">http://optiplex.local</code> and each service lives at a different port. Of course it is entirely possible to bookmark them individually but I decided to create a home page and simply bookmark that in my PCs’ browsers. After some searching I found <a href="https://github.com/homer-dashboard/homer">Homer</a> which fitted the bill perfectly. It’s ridiculously simple to set up, it’s all determined by one <code class="language-plaintext highlighter-rouge">config.yml</code>. For example, here is mine:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>calum@optiplex:/srv/docker/homer/assets$ cat config.yml 
+title: "OptiPlex Server"
+subtitle: "Home Services Dashboard"
+
+services:
+  - name: Media
+    items:
+      - name: Jellyfin
+        url: http://optiplex.local:8096/
+        icon: fas fa-play
+
+  - name: Cloud
+    items:
+      - name: Nextcloud
+        url: http://optiplex.local:8080/apps/dashboard/
+        icon: fas fa-cloud
+
+  - name: Photos
+    items:
+      - name: Immich
+        url: http://optiplex.local:2283/
+        icon: fas fa-images
+
+  - name: Development
+    items:
+      - name: Gitea
+        url: http://optiplex.local:3000/
+        icon: fas fa-code
+
+  - name: Notes
+    items:
+      - name: Memos
+        url: http://optiplex.local:5230/
+        icon: fas fa-sticky-note
+
+  - name: Observability
+    items:
+      - name: Glances
+        url: http://optiplex.local:61208/
+        icon: fas fa-heartbeat
+
+  - name: Torrenting
+    items:
+      - name: qBittorrent
+        url: http://optiplex.local:8090/
+        icon: fas fa-cloud-download-alt
+
+  - name: Reading
+    items:
+      - name: Kavita
+        url: http://optiplex.local:5000/
+        icon: fas fa-book-open
+
+  - name: PDF Editing
+    items:
+      - name: BentoPDF
+        url: http://optiplex.local:3001/
+        icon: fas fa-file-pdf
+
+  - name: Monitoring
+    items:
+      - name: Uptime Kuma
+        url: http://optiplex.local:3002/
+        icon: fas fa-heartbeat
+</code></pre></div></div>
+
+<p>So, looking back at the <a href="https://calumcraig.github.io/2025/12/02/Home_server_project.html#future-considerations">Future considerations</a> section of my original blogpost I have covered most of the points I previously flagged. Fan control is no longer an issue since the migration to the new hardware. Documenting the full set up remains outstanding. I would like to do this using Ansible - as I have done for the (albeit much simpler) Pi-node to make the server project fully infrastructure as code. Maybe one for my Christmas / New Year break!</p>
+
+
+    <div class="share-section" style="margin-top:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span style="font-weight:bold; font-size:0.95rem;">Share this post:</span>
+      <!-- Twitter/X -->
+      <a href="https://twitter.com/intent/tweet?text=Home%20server%20update&url=https://calumcraig.github.io//2026/11/27/Home_server_update.html" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; background-color:#1DA1F2; border-radius:50%; text-decoration:none;">
+        <img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/twitter.svg" alt="Twitter" style="width:20px; height:20px; filter: invert(1);">
+      </a>
+
+      <!-- LinkedIn -->
+      <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://calumcraig.github.io//2026/11/27/Home_server_update.html" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; background-color:#0077B5; border-radius:50%; text-decoration:none;">
+        <img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/linkedin.svg" alt="LinkedIn" style="width:20px; height:20px; filter: invert(1);">
+      </a>
+
+      <!-- Reddit -->
+      <a href="https://www.reddit.com/submit?url=https://calumcraig.github.io//2026/11/27/Home_server_update.html&title=Home%20server%20update" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; background-color:#FF4500; border-radius:50%; text-decoration:none;">
+        <img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/reddit.svg" alt="Reddit" style="width:20px; height:20px; filter: invert(1);">
+      </a>
+    </div>
+  </div><a class="u-url" href="/2026/11/27/Home_server_update.html" hidden></a>
+
+</article>
+
+<!-- GoatCounter tracking -->
+<script
+  data-goatcounter="https://calumcraig.goatcounter.com/count"
+  async
+  src="https://gc.zgo.at/count.js"
+  crossorigin="anonymous">
+</script>
+
+      </div>
+    </main><footer class="site-footer h-card">
+  <data class="u-url" href="/"></data>
+
+  <div class="wrapper">
+
+    <h2 class="footer-heading">Calum Craig&#39;s blog</h2>
+
+    <div class="footer-col-wrapper">
+      <div class="footer-col footer-col-1">
+        <ul class="contact-list">
+          <li class="p-name">Calum Craig&#39;s blog</li><li><a class="u-email" href="mailto:calumjcraig@protonmail.com">calumjcraig@protonmail.com</a></li></ul>
+      </div>
+
+      <div class="footer-col footer-col-2"><ul class="social-media-list"><li><a href="https://github.com/calumcraig"><svg class="svg-icon"><use xlink:href="/assets/minima-social-icons.svg#github"></use></svg> <span class="username">calumcraig</span></a></li></ul>
+</div>
+
+      <div class="footer-col footer-col-3">
+        <p>Welcome to Calum&#39;s blog! Here I publish posts on a range of mainly tech topics. I work in the field of software test engineering so that is a big focus but not the only one.</p>
+      </div>
+    </div>
+
+  </div>
+
+</footer>
+</body>
+
+</html>
