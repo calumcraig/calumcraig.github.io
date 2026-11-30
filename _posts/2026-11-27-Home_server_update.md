@@ -8,7 +8,7 @@ date: 2026-11-27
 
 As the title says, that's almost a year since my original post about my server project which means it has been a year I've been running it.
 
-Quite a lot has changed since the original Pi based set up - most notably the transition to a new server machine. The 4GB Pi worked fine for a modest range of container but one I really wanted to run was Immich which was somewhat more demanding.
+Quite a lot has changed since the original Pi based set up - most notably the transition to a new server machine. The 4GB Pi worked fine for a modest range of containers but one I really wanted to run was Immich which was somewhat more RAM demanding.
 
 I picked up a Dell Optiplex Mini PC second hand from CEX for just over £100. It has a i5-8500T CPU and 16GB DDR4 RAM. It came with a 256GB NVMe SSD which I installed the OS onto - again headless Ubuntu Server. I then added an external SATA drive docking station and a 4TB 3.5" HDD. The second bay is ready for another similar drive whenever I need it.
 
@@ -38,9 +38,9 @@ services:
 
 In addition to Immich, I took advantage of the extra hardware capacity to add a number of useful services. You can see above BentoPDF is one example. (How many people happily upload PDFs to some random website to sign / edit them? Not exactly a secure practice - self hosting such a service fits in nicely with my goal of taking greater control over my data privacy.)
 
-Although I had retired it from its duty as the actual server, I had plans for the Pi! I repurposed it as a dedicated backup node to the new main server. I have detailed this process in this [repo](https://github.com/calumcraig/pi-node-backup). I installed a spare 500GB SSD in the Pi which is more than sufficient - I only backup data from the server. *not media. So, Nextcloud filers, Immich images, Gitea data etc. I am developing a visual novel which I host on the Gitea instance so that may rise to a few GBs of data and my Immich library will no doubt grow over time but for the foreseeable that 500GB will be plenty space.
+Although I had retired it from its duty as the actual server, I had plans for the Pi! I repurposed it as a dedicated backup node to the new main server. I have detailed this process in this [repo](https://github.com/calumcraig/pi-node-backup). I installed a spare 500GB SSD in the Pi which is more than sufficient - I only backup data from the server, *not media. So, Nextcloud files, Immich images, Gitea data etc. I am developing a visual novel which I host on the Gitea instance so that may rise to a few GBs of data and my Immich library will no doubt grow over time but for the foreseeable that 500GB will be plenty of space.
 
-In addition to the Glances dashboard I had on the previous Pi iteration of the server I added some more monitoring. I have an Uptime Kuma instance running which is set up to send alert emails to me about any failed containers. I even added a small script which monitoris default Docker events and alerts me via a Telegram bot:
+In addition to the Glances dashboard I had on the previous Pi iteration of the server I added some more monitoring. I have an Uptime Kuma instance running which is set up to send alert emails to me about any failed containers. I even added a small script which monitors default Docker events and alerts me via a Telegram bot:
 
 ```
 calum@optiplex:/srv/docker/docker-events$ cat watcher.sh 
